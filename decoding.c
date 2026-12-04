@@ -14,10 +14,11 @@ Operation *parse_value(char **input) {
 
 Operation *parse_operation(char **input) {
     Operation *left;
+
+    // 1. skip '('
+    // 2. parse what is inside the parentheses
+    // 3. skip ')'
     if (**input == '(') {
-        // 1. skip '('
-        // 2. parse what is inside the parentheses
-        // 3. skip ')'
         (*input)++; 
         left = parse_operation(input);
         (*input)++; 
@@ -31,8 +32,8 @@ Operation *parse_operation(char **input) {
     }
 
     // if there is more input:
-    // 1. parse next character as operation
-    // 2. parse the right operand
+    //    1. parse next character as symbol (+, -, *, /)
+    //    2. parse the right operand
     char symbol = **input;
     (*input)++;
     Operation *right = parse_operation(input);
@@ -41,7 +42,10 @@ Operation *parse_operation(char **input) {
 
 // Parse a string to an operation
 // (char*) is a reference to the tip of the string
-// (char**) is allowing us to modify the pointer itself (advancing the pointer)
+// (char**) is allowing us to modify that tip itself (advancing the pointer)
+// 
+// in rust char* is String
+// and char** is &mut String
 Operation *string_to_operation(char *input) {
     return parse_operation(&input);
 }

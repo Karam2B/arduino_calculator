@@ -15,7 +15,7 @@ typedef enum OperationKind {
 } OperationKind;
 
 // Operation to be evaluated, it has the shape of tree, so:
-// 1 + 2 would be represented as:
+// 45 + 8 would be represented as:
 // 
 //      + (kind = OPERATION_ADD, number = 0)
 //     / \
@@ -114,35 +114,3 @@ void free_operation(Operation *operation) {
     free(operation);
 }
 
-// operation->kind
-char operation_symbol(const Operation *operation) {
-    switch (operation->kind) {
-    case OPERATION_ADD:
-        return '+';
-    case OPERATION_SUBTRACT:
-        return '-';
-    case OPERATION_MULTIPLY:
-        return '*';
-    case OPERATION_DIVIDE:
-        return '/';
-    case OPERATION_NUMBER:
-        return '\0';
-    }
-
-    return '\0';
-}
-
-// operation->number
-double operation_number(const Operation *operation) {
-    return operation->number;
-}
-
-// operation->left
-const Operation *operation_left(const Operation *operation) {
-    return operation->left;
-}
-
-// operation->right
-const Operation *operation_right(const Operation *operation) {
-    return operation->right;
-}

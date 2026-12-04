@@ -111,11 +111,22 @@ char *string_data(String *string) {
     return string->data;
 }
 
-int string_length(String *string) {
-    return string->length;
+// display the last 15 characters of a string
+// if string is shorter or equal to 15 characters, return the string
+char *last_fifteen(char *string) {
+    int length = strlen(string);
+    if (length <= 15) {
+        return string;
+    }
+    return string + length - 15;
 }
 
-int string_capacity(String *string) {
-    return string->capacity;
+// if string is shorter than 16 characters, return the first character
+// otherwise return "." to show a concatination
+char before_last_fifteen(char *string) {
+    int length = strlen(string);
+    if (length <= 15) {
+        return string[0];
+    }
+    return string[length - 16];
 }
-

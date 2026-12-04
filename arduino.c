@@ -1,26 +1,14 @@
 #include "arduino.h"
 
+#ifndef ARDUINO
 
+#include <stdio.h>
+#include <stdlib.h>
 
-#ifdef ARDUINO
-
-    void abort_arduino(const char *reason) {
-        Serial.println(reason);
-        lcd.print("Error, reset Arduino");
-        while (true) {
-            delay(1000);
-        }
-    }
-
-#else
-
-    #include <stdio.h>
-    #include <stdlib.h>
-    
-    void abort_arduino(const char *reason) {
-        printf("%s\n", reason);
-        exit(1);
-    }
+void abort_arduino(char *reason) {
+    printf("%s\n", reason);
+    exit(1);
+}
 
 #endif
 

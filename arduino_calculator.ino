@@ -1,4 +1,3 @@
-
 #include <IRremote.h>
 #include <LiquidCrystal.h>
 #include <math.h>
@@ -20,6 +19,14 @@ decode_results results;
 
 String *input;
 String *output;
+
+extern "C" void abort_arduino(char *reason) {
+  Serial.println(reason);
+  lcd.print("Error, reset Arduino");
+  while (true) {
+    delay(1000);
+  }
+}
 
 void setup() {
   // start communication protocol for the microcontrolller with speed of 9600 baud
@@ -47,7 +54,7 @@ void loop() {
 
     if (result == EqualSign) {
         /// if the signal is "=", then calculate the result
-        Operation *operation = string_to_operation(input);
+        Operation *operation = string_to_operation(string_data(input));
         double value = evaluate_operation(operation);
         String *result_string = new_string_from_double(value);
         set_string(output, string_data(result_string));
@@ -70,14 +77,16 @@ void loop() {
 
   // syncronize the first line of the LCD with the input
   lcd.setCursor(0,0);
-  struct SixteenCharacters input_sixteen_characters = display_sixteen_characters(input);
-  lcd.print(input_sixteen_characters.first_character);
-  lcd.print(input_sixteen_characters.rest);
+  char *last_fifteen_input = last_fifteen(string_data(input));
+  char first_input = before_last_fifteen(string_data(input));
+  lcd.print(first_input);
+  lcd.print(last_fifteen_input);
   
   // syncronize the second line of the LCD with the output
   lcd.setCursor(0,1);
-  struct SixteenCharacters output_sixteen_characters = display_sixteen_characters(output);
-  lcd.print(output_sixteen_characters.first_character);
-  lcd.print(output_sixteen_characters.rest);
+  char *last_fifteen_output = last_fifteen(string_data(output));
+  char first_output = before_last_fifteen(string_data(output));
+  lcd.print(first_output);
+  lcd.print(last_fifteen_output);
 }
 
