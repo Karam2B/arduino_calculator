@@ -1,0 +1,1 @@
+gcc ../tests.c ../string.c ../arduino.c ../operation.c ../decoding.c -o build/tests -lm
