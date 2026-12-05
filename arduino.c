@@ -10,6 +10,10 @@ void abort_arduino(char *reason) {
     exit(1);
 }
 
+void notify_arduino(char *message) {
+    printf("%s\n", message);
+}
+
 #endif
 
 const unsigned long One = 2222;
@@ -80,5 +84,10 @@ char char_from_arduino_input(unsigned long code) {
     if (code == CloseParenthesis) {
         return ')';
     }
+
+    char message[100];
+    sprintf(message, "Unknown code: %04lX", code);
+    notify_arduino(message);
+
     return '\0';
 }

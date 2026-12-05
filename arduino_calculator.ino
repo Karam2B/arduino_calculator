@@ -28,6 +28,10 @@ extern "C" void abort_arduino(char *reason) {
   }
 }
 
+extern "C" void notify_arduino(char *message) {
+  Serial.println(message);
+}
+
 void setup() {
   // start communication protocol for the microcontrolller with speed of 9600 baud
   Serial.begin(9600);
@@ -51,7 +55,6 @@ void loop() {
   if (irrecv.decode(&results)) {
     unsigned long result = results.value;
 
-
     if (result == EqualSign) {
         /// if the signal is "=", then calculate the result
         Operation *operation = string_to_operation(string_data(input));
@@ -73,7 +76,7 @@ void loop() {
     }
 
     irrecv.resume(); 
-  } 
+  } // endif irrecv.decode(&results)
 
   // syncronize the first line of the LCD with the input
   lcd.setCursor(0,0);

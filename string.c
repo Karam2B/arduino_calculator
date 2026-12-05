@@ -111,22 +111,27 @@ char *string_data(String *string) {
     return string->data;
 }
 
-// display the last 15 characters of a string
-// if string is shorter or equal to 15 characters, return the string
+// The other 15 columns. With before_last_fifteen, a string of at most 16
+// characters is shown in full. A longer string shows "." and its last 15.
 char *last_fifteen(char *string) {
-    int length = strlen(string);
-    if (length <= 15) {
+    int length = (int)strlen(string);
+    if (length == 0) {
         return string;
+    }
+    if (length <= 16) {
+        return string + 1;
     }
     return string + length - 15;
 }
 
-// if string is shorter than 16 characters, return the first character
-// otherwise return "." to show a concatination
+// The first LCD column. Longer text uses "." so the row still fits.
 char before_last_fifteen(char *string) {
-    int length = strlen(string);
-    if (length <= 15) {
+    int length = (int)strlen(string);
+    if (length == 0) {
+        return '\0';
+    }
+    if (length <= 16) {
         return string[0];
     }
-    return string[length - 16];
+    return '.';
 }
