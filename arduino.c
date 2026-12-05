@@ -1,21 +1,26 @@
 #include "arduino.h"
 
+/// `abort_arduino` and `debug_arduino` have different implementations
+/// depending on whether they run on `arduino_calculator.ino` or `tests.c`
+/// here is the implementation for `tests.c`
 #ifndef ARDUINO
 
-#include <stdio.h>
-#include <stdlib.h>
+    #include <stdio.h>
+    #include <stdlib.h>
 
-void abort_arduino(char *reason) {
-    printf("%s\n", reason);
-    exit(1);
-}
+    void abort_arduino(char *reason) {
+        printf("%s\n", reason);
+        exit(1);
+    }
 
-void notify_arduino(char *message) {
-    printf("%s\n", message);
-}
+    void debug_arduino(char *message) {
+        printf("%s\n", message);
+    }
 
 #endif
 
+
+/// Codes that the IR remote sends to the Arduino when a button is pressed
 const unsigned long One = 2222;
 const unsigned long Two = 34444;
 const unsigned long Three = 18888;
@@ -35,6 +40,7 @@ const unsigned long Multiply = 8444;
 const unsigned long OpenParenthesis = 45555;
 const unsigned long CloseParenthesis = 4333;
 
+/// Converts the code sent by the IR remote to a character
 char char_from_arduino_input(unsigned long code) {
     if (code == One) {
         return '1';
@@ -87,7 +93,7 @@ char char_from_arduino_input(unsigned long code) {
 
     char message[100];
     sprintf(message, "Unknown code: %04lX", code);
-    notify_arduino(message);
+    debug_arduino(message);
 
     return '\0';
 }

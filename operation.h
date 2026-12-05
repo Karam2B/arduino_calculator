@@ -9,7 +9,7 @@ extern "C" {
 
 Operation *new_number_operation(double number);
 Operation *new_binary_operation(char symbol, Operation *left, Operation *right);
-double evaluate_operation(const Operation *operation);
+double evaluate_operation(Operation *operation);
 void free_operation(Operation *operation);
 
 #ifdef __cplusplus

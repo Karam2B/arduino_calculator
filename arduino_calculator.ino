@@ -20,18 +20,8 @@ decode_results results;
 String *input;
 String *output;
 
-extern "C" void abort_arduino(char *reason) {
-  Serial.println(reason);
-  lcd.print("Error, reset Arduino");
-  while (true) {
-    delay(1000);
-  }
-}
-
-extern "C" void notify_arduino(char *message) {
-  Serial.println(message);
-}
-
+/// instead of `int main()`, Arduino uses `setup()` and `loop()`
+/// `setup()` is called once when the Arduino starts
 void setup() {
   // start communication protocol for the microcontrolller with speed of 9600 baud
   Serial.begin(9600);
@@ -47,7 +37,23 @@ void setup() {
   output = new_string();
 }
 
+/// `extern "C"` is the way C++ code can call C code
+extern "C" void abort_arduino(char *reason) {
+  Serial.println(reason);
+  lcd.print("Error, reset Arduino");
+  while (true) {
+    delay(1000);
+  }
+}
 
+/// `extern "C"` is the way C++ code can call C code
+extern "C" void debug_arduino(char *message) {
+  Serial.println(message);
+}
+
+
+/// instead of `int main()`, Arduino uses `setup()` and `loop()`
+/// `loop()` is called repeatedly after setup()
 void loop() {
   // ask the IR reciever to decode the recieved signal
   // and store it in the `results` variable
@@ -72,9 +78,10 @@ void loop() {
         char result_character = char_from_arduino_input(result);
         if (result_character != '\0') {
             append_string(input, result_character);
-        }
+        } 
     }
 
+    // indicate the IR reciever to continue recieving signals
     irrecv.resume(); 
   } // endif irrecv.decode(&results)
 

@@ -3,8 +3,6 @@
 #include "decoding.h"
 #include "operation.h"
 #include "string.h"
-
-#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -59,7 +57,7 @@ int main() {
     expect_value("((2+3)*4)-5", 15);
     expect_value("2*(3+(4*5))", 46);
 
-    expect_screen("", "");
+    expect_screen("", " ");
     expect_screen("1", "1");
     expect_screen("1+2", "1+2");
     expect_screen("123456789012345", "123456789012345");

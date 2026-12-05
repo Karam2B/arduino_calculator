@@ -8,7 +8,7 @@ typedef struct String String;
 extern "C" {
 #endif
 
-String *new_string(void);
+String *new_string();
 String *new_string_from_double(double value);
 void free_string(String *string);
 void set_string(String *string, char *text);
