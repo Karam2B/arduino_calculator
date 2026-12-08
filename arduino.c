@@ -1,4 +1,5 @@
 #include "arduino.h"
+#include <stdint.h>
 
 /// `abort_arduino` and `debug_arduino` have different implementations
 /// depending on whether they run on `arduino_calculator.ino` or `tests.c`
@@ -21,27 +22,27 @@
 
 
 /// Codes that the IR remote sends to the Arduino when a button is pressed
-const unsigned long One = 2222;
-const unsigned long Two = 34444;
-const unsigned long Three = 18888;
-const unsigned long Four = 10000;
-const unsigned long Five = 43333;
-const unsigned long Six = 26666;
-const unsigned long Seven = 6333;
-const unsigned long Eight = 39999;
-const unsigned long Nine = 22222;
-const unsigned long Zero = 12222;
-const unsigned long EqualSign = 1111;
-const unsigned long Clear = 1112;
-const unsigned long Plus = 32222;
-const unsigned long Minus = 36666;
-const unsigned long Divide = 24444;
-const unsigned long Multiply = 8444;
-const unsigned long OpenParenthesis = 45555;
-const unsigned long CloseParenthesis = 4333;
+const uint32_t One = 0xFF30CF;
+const uint32_t Two = 0xFF18E7;
+const uint32_t Three = 0xFF7A85;
+const uint32_t Four = 0xFF10EF;
+const uint32_t Five = 0xFF38C7;
+const uint32_t Six = 0xFF5AA5;
+const uint32_t Seven = 0xFF42BD;
+const uint32_t Eight = 0xFF4AB5;
+const uint32_t Nine = 0xFF52AD;
+const uint32_t Zero = 0xFF6897;
+const uint32_t EqualSign = 0xFFE01F;
+const uint32_t Clear = 0xFF22DD;
+const uint32_t Plus = 0xFF9867;
+const uint32_t Minus = 0xFFB04F;
+const uint32_t Divide = 0xFFA857;
+const uint32_t Multiply = 0xFF906F;
+const uint32_t OpenParenthesis = 0xFF02FD;
+const uint32_t CloseParenthesis = 0xFFC23D;
 
 /// Converts the code sent by the IR remote to a character
-char char_from_arduino_input(unsigned long code) {
+char char_from_arduino_input(uint32_t code) {
     if (code == One) {
         return '1';
     }
@@ -90,10 +91,6 @@ char char_from_arduino_input(unsigned long code) {
     if (code == CloseParenthesis) {
         return ')';
     }
-
-    char message[100];
-    sprintf(message, "Unknown code: %04lX", code);
-    debug_arduino(message);
 
     return '\0';
 }

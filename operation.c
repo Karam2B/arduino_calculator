@@ -67,7 +67,11 @@ Operation *new_binary_operation(char symbol, Operation *left, Operation *right) 
     if (symbol != '+' && symbol != '-' && symbol != '*' && symbol != '/') {
         char buffer[100];
         snprintf(buffer, sizeof(buffer), "Invalid operator: %c", symbol);
+        free_operation(left);
+        free_operation(right);
+        free(operation);
         abort_arduino(buffer);
+        return NULL;
     }
 
     operation->kind = symbol;

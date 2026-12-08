@@ -46,7 +46,14 @@ String *new_string() {
 // this is usefull operation results are doubles.
 String *new_string_from_double(double value) {
     char buffer[64];
-    snprintf(buffer, sizeof(buffer), "%.15g", value);
+    
+    #ifdef ARDUINO
+        // arduino display uses different type of double-to-string conversions
+        dtostrf(value, 0, 6, buffer);
+    #else
+        // code that should run in tests.c runs different code
+        snprintf(buffer, sizeof(buffer), "%.15g", value);
+    #endif
     String *string = new_string();
     set_string(string, buffer);
     return string;

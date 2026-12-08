@@ -40,6 +40,7 @@ Operation *parse_operation(char **input) {
         char buffer[100];
         snprintf(buffer, sizeof(buffer), "Invalid input: %s", *input);
         abort_arduino(buffer);
+        return NULL;
     }
 
     // if there is no more input, return the parsed operation
@@ -59,12 +60,17 @@ Operation *parse_operation(char **input) {
 /// Parse a string to an operation.
 Operation *string_to_operation(char *input) {
     Operation *operation = parse_operation(&input);
+    if (operation == NULL) {
+        return NULL;
+    }
 
     // `parse_operation` should advance the pointer to the end of the input
     if (*input != '\0') {
         char buffer[100];
         snprintf(buffer, sizeof(buffer), "unfinished input: %s", input);
         abort_arduino(buffer);
+        free_operation(operation);
+        return NULL;
     }
 
     return operation;

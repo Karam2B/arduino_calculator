@@ -1,6 +1,8 @@
 #include <IRremote.h>
 #include <LiquidCrystal.h>
 #include <math.h>
+#include <stdint.h>
+
 
 #include "arduino.h"
 #include "decoding.h"
@@ -19,6 +21,16 @@ decode_results results;
 
 String *input;
 String *output;
+
+// Set when the expression is invalid. Clear dismisses it.
+int invalid_state = 0;
+
+void show_error() {
+  // 20 characters wrap onto the second row; spaces clear what was there before.
+  lcd.setCursor(0, 0);
+  lcd.print("Error, reset Arduino");
+  lcd.print("            ");
+}
 
 /// instead of `int main()`, Arduino uses `setup()` and `loop()`
 /// `setup()` is called once when the Arduino starts
@@ -40,15 +52,25 @@ void setup() {
 /// `extern "C"` is the way C++ code can call C code
 extern "C" void abort_arduino(char *reason) {
   Serial.println(reason);
-  lcd.print("Error, reset Arduino");
-  while (true) {
-    delay(1000);
-  }
+  invalid_state = 1;
+  show_error();
 }
 
 /// `extern "C"` is the way C++ code can call C code
 extern "C" void debug_arduino(char *message) {
   Serial.println(message);
+}
+
+// Print one LCD row. The display keeps old characters unless they are overwritten,
+// so a cleared string must still write all 16 columns.
+void print_lcd_row(char first, char *rest) {
+  lcd.print(first);
+  lcd.print(rest);
+  int shown = 1 + (int)strlen(rest);
+  while (shown < 16) {
+    lcd.print(' ');
+    shown++;
+  }
 }
 
 
@@ -59,15 +81,27 @@ void loop() {
   // and store it in the `results` variable
   // if a signal is recieved, this will be true
   if (irrecv.decode(&results)) {
-    unsigned long result = results.value;
-
-    if (result == EqualSign) {
+    uint32_t result = results.value;
+    
+    if (invalid_state == 1) {
+      if (result == Clear) {
+        invalid_state = 0;
+        clear_string(input);
+        clear_string(output);
+      } else {
+        irrecv.resume();
+        show_error();
+        return;
+      }
+    } else if (result == EqualSign) {
         /// if the signal is "=", then calculate the result
         Operation *operation = string_to_operation(string_data(input));
-        double value = evaluate_operation(operation);
-        String *result_string = new_string_from_double(value);
-        set_string(output, string_data(result_string));
-        free_string(result_string);
+        if (invalid_state == 0 && operation != NULL) {
+          double value = evaluate_operation(operation);
+          String *result_string = new_string_from_double(value);
+          set_string(output, string_data(result_string));
+          free_string(result_string);
+        }
         free_operation(operation);
     } else if (result == Clear) {
         // if the signal is "C", then clear the input and output
@@ -85,18 +119,27 @@ void loop() {
     irrecv.resume(); 
   } // endif irrecv.decode(&results)
 
-  // syncronize the first line of the LCD with the input
-  lcd.setCursor(0,0);
-  char *last_fifteen_input = last_fifteen(string_data(input));
-  char first_input = before_last_fifteen(string_data(input));
-  lcd.print(first_input);
-  lcd.print(last_fifteen_input);
-  
-  // syncronize the second line of the LCD with the output
-  lcd.setCursor(0,1);
-  char *last_fifteen_output = last_fifteen(string_data(output));
-  char first_output = before_last_fifteen(string_data(output));
-  lcd.print(first_output);
-  lcd.print(last_fifteen_output);
+  if (invalid_state == 1) {
+    // display the error message
+    show_error();
+  } else if (strlen(string_data(input)) == 0 && strlen(string_data(output)) == 0) {
+    // display the help message
+    lcd.setCursor(0,0);
+    lcd.print("input: +-*/()0-9");
+    lcd.setCursor(0,1);
+    lcd.print("calc:= | clear:C");
+  } else {
+    // syncronize the first line of the LCD with the input
+    lcd.setCursor(0,0);
+    char *last_fifteen_input = last_fifteen(string_data(input));
+    char first_input = before_last_fifteen(string_data(input));
+    print_lcd_row(first_input, last_fifteen_input);
+
+    // syncronize the second line of the LCD with the output
+    lcd.setCursor(0,1);
+    char *last_fifteen_output = last_fifteen(string_data(output));
+    char first_output = before_last_fifteen(string_data(output));
+    print_lcd_row(first_output, last_fifteen_output);
+  }
 }
 
